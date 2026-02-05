@@ -1,0 +1,1141 @@
+<?php
+session_start();
+if (! isset($_SESSION['username'])) {
+    header("location: ../index.php");
+}
+$title  = "Request IT";
+include '../nyambung.php';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<?php include '../pretel/head.php'; ?>
+<style>
+    #pagination-list {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+    }
+
+    .page-link {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    td div {
+        max-width: 300px;
+        white-space: normal;
+    }
+
+    .img-thumbnail-wrapper {
+        width: 100%;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background-color: #ffffff;
+        border-radius: 4px;
+        padding: 5px;
+    }
+
+    .img-custom-full {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        transition: transform 0.2s;
+    }
+
+    .img-custom-full:hover {
+        transform: scale(1.05);
+    }
+
+    #show_lampiran .img-thumbnail-wrapper {
+        width: 250px;
+        height: 200px;
+    }
+</style>
+
+<body id="page-top">
+    <div id="wrapper"><!-- Page Wrapper -->
+        <?php include '../pretel/sidebar.php'; ?>
+        <div id="content-wrapper" class="d-flex flex-column"> <!-- Content Wrapper -->
+            <div id="content"> <!-- Main Content -->
+                <?php include '../pretel/topbar.php'; ?>
+                <div class="container-fluid"><!-- Begin Page Content -->
+                    <!-- Judul Halaman -->
+                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h3 mb-0 text-primary"><?= $title ?></h1>
+                        <h6 class="m-0 font-weight-bold text-danger">Manage and track technical issues</h6>
+                    </div>
+                    <div class="row">
+                        <?php
+                        $sql_summary = "SELECT 
+                                        COUNT(*) AS total,
+                                        SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) AS jml_pending,
+                                        SUM(CASE WHEN status = 'On Progress' THEN 1 ELSE 0 END) AS jml_progress,
+                                        SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS jml_resolved,
+                                        SUM(CASE WHEN status = 'Rejected' THEN 1 ELSE 0 END) AS jml_rejected
+                                    FROM itrsi_comit.tickets";
+
+                        $res_summary = mysqli_query($koneksi, $sql_summary);
+                        $summary = mysqli_fetch_assoc($res_summary);
+                        ?>
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                Permintaan Pending</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $summary['jml_pending']; ?></div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                Permintaan On Progress</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $summary['jml_progress']; ?></div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                Permintaan Resolved</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $summary['jml_resolved']; ?></div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                Permintaan Rejected</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $summary['jml_rejected']; ?></div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row"> <!-- ISINE -->
+
+                        <div class="container-fluid">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="<?php echo $site; ?>/index.php">Dashboard</a>
+                                </li>
+                                <li class="breadcrumb-item active">Tambah Request</li>
+                            </ol>
+                            <div class="card mb-4">
+                                <div class="card-header border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold text-primary">
+                                        <i class="fas fa-filter mr-2"></i> Filter Data
+                                    </h6>
+                                </div>
+
+                                <div class="card-body">
+                                    <div class="row align-items-end">
+
+                                        <div class="col-md-3">
+                                            <div class="form-group mb-0">
+                                                <label>Status</label>
+                                                <select id="filterStatus" class="form-control">
+                                                    <option value="">Default (Pending & Progress)</option>
+                                                    <option value="ALL">ALL</option>
+                                                    <option value="Pending">Pending</option>
+                                                    <option value="On Progress">On Progress</option>
+                                                    <option value="Resolved">Resolved</option>
+                                                    <option value="Rejected">Rejected</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <div class="form-group mb-0">
+                                                <label>Tgl Mulai</label>
+                                                <input type="date" id="filterTglStart" class="form-control" value="<?php echo date('Y-m-d', strtotime('-30 days')); ?>">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <div class="form-group mb-0">
+                                                <label>Tgl Selesai</label>
+                                                <input type="date" id="filterTglEnd" class="form-control" value="<?php echo date('Y-m-d'); ?>">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <div class="btn-group">
+                                                <button id="btnFilter" class="btn btn-primary">
+                                                    Show
+                                                </button>
+                                                <button id="btnReset" class="btn btn-secondary">
+                                                    <i class="fas fa-undo"></i> Reset
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-0 d-flex align-items-center">
+                                        <label class="small font-weight-bold mr-2 mb-0">Show</label>
+                                        <select id="limit" class="form-control form-control-sm" style="width: auto;">
+                                            <option value="10">10</option>
+                                            <option value="25">25</option>
+                                            <option value="50">50</option>
+                                            <option value="100">100</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 d-flex justify-content-end align-items-center">
+                                    <div class="input-group input-group-sm" style="width: 250px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-primary text-white border-primary">
+                                                <i class="fas fa-search"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text" id="filterSearch" class="form-control" placeholder="Cari data tiket...">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card mb-3">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover" id="tableTicket">
+                                        <thead class="thead-dark">
+                                            <tr class="text-center">
+                                                <th>no</th>
+                                                <th>Tiket</th>
+                                                <th width="150">Judul Permintaan</th>
+                                                <th width="190">Deskripsi</th>
+                                                <th>Kategori</th>
+                                                <th>Prioritas</th>
+                                                <th>Unit</th>
+                                                <th width="150">Tgl</th>
+                                                <th>Status</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="load-data-ticket">
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="card-body">
+                                    <div id="pagination-container" class="d-flex flex-column flex-sm-row justify-content-between align-items-center">
+                                        <div id="table-info" class="mb-2 mb-sm-0 small text-muted">
+                                        </div>
+                                        <nav>
+                                            <ul class="pagination pagination-sm mb-0" id="pagination-list">
+                                            </ul>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- NUTUP-->
+                </div><!-- /.container-fluid end content-->
+            </div> <!-- End of Main Content -->
+            <?php include '../pretel/footer.php'; ?><!-- Footer -->
+
+        </div> <!-- End of Content Wrapper -->
+    </div> <!-- End of Page Wrapper -->
+    <!-- modal edit -->
+    <div class="modal fade" id="modalEdit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">Edit Request Tiket</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="formEditTicket">
+                        <input type="hidden" name="id_ticket" id="edit_id">
+
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label>No. Tiket</label>
+                                    <input type="text" class="form-control" id="edit_no_ticket" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label>Lokasi</label>
+                                    <input type="text" name="unit" class="form-control" id="edit_unit" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label>Dibuat Oleh</label>
+                                    <input type="text" class="form-control" id="edit_created_by_name" readonly>
+                                    <input type="hidden" name="created_by" id="edit_created_by_id">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label>Tgl Dibuat</label>
+                                    <input type="text" class="form-control" id="edit_created_at" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Judul</label>
+                                    <input type="text" name="judul" class="form-control" id="edit_judul" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Kategori</label>
+                                    <select name="kategori" class="form-control" id="edit_kategori">
+                                        <option value="Hardware">Hardware</option>
+                                        <option value="Software">Software</option>
+                                        <option value="Jaringan">Jaringan</option>
+                                        <option value="Koreksi Data">Koreksi Data</option>
+                                        <option value="Update Aplikasi">Update Aplikasi</option>
+                                        <option value="Pengajuan Aplikasi Baru">Pengajuan Aplikasi Baru</option>
+                                        <option value="Mapping Data">Mapping Data</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Deskripsi Masalah</label>
+                            <textarea name="deskripsi" class="form-control" id="edit_deskripsi" rows="3"></textarea>
+                        </div>
+
+                        <hr>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Prioritas</label>
+                                    <select name="prioritas" class="form-control" id="edit_prioritas">
+                                        <option value="Low">Low</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="High">High</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Verifikator</label>
+                                    <select name="verifikator" class="form-control custom-select" id="edit_verifikator">
+                                        <option value="">-- Pilih Verifikator --</option>
+                                        <?php
+                                        $res_v = mysqli_query($koneksi, "SELECT PEGAWAI_ID, NAMA FROM rssh_hcr.pegawai WHERE idunit IN (13, 323) ORDER BY NAMA ASC");
+                                        while ($v = mysqli_fetch_assoc($res_v)) {
+                                            echo "<option value='" . $v['PEGAWAI_ID'] . "'>" . $v['NAMA'] . "</option>";
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>PIC (IT)</label>
+                                    <select name="pic" class="form-control custom-select" id="edit_pic">
+                                        <option value="">-- Pilih PIC --</option>
+                                        <?php
+                                        $res_p = mysqli_query($koneksi, "SELECT PEGAWAI_ID, NAMA FROM rssh_hcr.pegawai WHERE idunit IN (13, 323) ORDER BY NAMA ASC");
+                                        while ($p = mysqli_fetch_assoc($res_p)) {
+                                            echo "<option value='" . $p['PEGAWAI_ID'] . "'>" . $p['NAMA'] . "</option>";
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Solusi / Tindakan</label>
+                            <textarea name="solusi" class="form-control" id="edit_solusi" rows="3"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select name="status" class="form-control" id="edit_status">
+                                        <option value="Pending">Pending</option>
+                                        <option value="On Progress">On Progress</option>
+                                        <option value="Resolved">Resolved</option>
+                                        <option value="Rejected">Rejected</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Tgl Selesai</label>
+                                    <input type="datetime-local" name="finish" class="form-control" id="edit_finish" step="1">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Aktif</label>
+                                    <select name="aktif" class="form-control" id="edit_aktif">
+                                        <option value="1">Aktif</option>
+                                        <option value="0">Non-Aktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-right">
+                            <button type="submit" class="btn btn-info">UPDATE</button>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 p-3 border rounded bg-light">
+                        <h6 class="font-weight-bold text-secondary"><i class="fas fa-camera mr-2"></i>Attachment</h6>
+                        <form id="formUploadGambar" enctype="multipart/form-data">
+                            <input type="hidden" name="id_ticket" id="edit_id_gambar_hidden">
+                            <div class="row align-items-end">
+                                <div class="col-md-8">
+                                    <div class="form-group mb-0">
+                                        <input type="file" name="file_gambar[]" id="input_file_gambar" class="form-control-file" accept="image/*" multiple>
+                                        <small class="text-muted">Allow multiple files</small>
+                                        <small class="text-muted">Format: JPG, PNG Max 2MB.</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-success btn-block">
+                                        <i class="fas fa-upload mr-1"></i> UPLOAD
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div id="list-gambar-tiket" class="mt-3 row">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end modal edit -->
+    <!-- modal show -->
+    <div class="modal fade" id="modalShow" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-eye"></i> Detail Request Tiket</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="font-weight-bold">No. Tiket:</label>
+                            <p id="show_no_ticket" class="form-control-static"></p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="font-weight-bold">Lokasi:</label>
+                            <p id="show_unit" class="form-control-static"></p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="font-weight-bold">Dibuat Oleh:</label>
+                            <p id="show_created_by" class="form-control-static"></p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="font-weight-bold">Tgl Dibuat:</label>
+                            <p id="show_created_at" class="form-control-static"></p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="font-weight-bold">Judul:</label>
+                            <p id="show_judul"></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="font-weight-bold">Kategori:</label>
+                            <p id="show_kategori"></p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold">Deskripsi Masalah:</label>
+                        <div id="show_deskripsi" class="p-2 border bg-light" style="min-height: 50px; border-radius: 5px;"></div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">Prioritas:</label>
+                            <p><span id="show_prioritas" class="badge"></span></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">Verifikator:</label>
+                            <p id="show_verifikator"></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">PIC (IT):</label>
+                            <p id="show_pic"></p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold">Solusi / Tindakan:</label>
+                        <div id="show_solusi" class="p-2 border bg-light" style="min-height: 50px; border-radius: 5px;"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">Status:</label>
+                            <p><span id="show_status" class="badge"></span></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">Tgl Selesai:</label>
+                            <p id="show_finish"></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">Aktif:</label>
+                            <p id="show_aktif"></p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="font-weight-bold"><i class="fas fa-paperclip"></i>User Request:</label>
+                            <div id="show_lampiran" class="d-flex flex-wrap justify-content-center p-2 border" style="border-radius: 5px; background-color: #f1f3f5; min-height: 100px;">
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="font-weight-bold text-primary"><i class="fas fa-images"></i> Attachments:</label>
+                            <div id="show_multi_attachment" class="row p-2 border bg-light mx-0" style="border-radius: 5px; min-height: 50px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end show -->
+    <!-- Scroll to Top Button dan Logout Modal-->
+    <?php include '../pretel/ndisor.php'; ?>
+    <script>
+        $(document).ready(function() {
+            let currentPage = 1;
+
+            loadTicketData(1);
+
+
+            $('#btnFilter').click(function() {
+                loadTicketData(1);
+            });
+
+            $('#btnReset').click(function() {
+                $('#filterStatus, #filterTglStart, #filterTglEnd, #filterSearch').val('');
+                loadTicketData(1);
+            });
+
+            $('#limit').change(function() {
+                loadTicketData(1);
+            });
+
+            $(document).on('click', '.page-link-nav', function(e) {
+                e.preventDefault();
+                let page = $(this).data('page');
+                if (page) loadTicketData(page);
+            });
+
+            // Live Search
+            let timeout = null;
+            $('#filterSearch').on('keyup input', function() {
+                clearTimeout(timeout);
+                timeout = setTimeout(function() {
+                    loadTicketData(1);
+                }, 500);
+            });
+
+            // --- FUNGSI UTAMA: LOAD DATA TICKET ---
+            function loadTicketData(page) {
+                currentPage = page;
+                let limit = parseInt($('#limit').val()) || 10;
+                let search = $('#filterSearch').val();
+
+                $.ajax({
+                    url: "get_tickets.php",
+                    type: "GET",
+                    data: {
+                        page: page,
+                        limit: limit,
+                        search: search,
+                        status: $('#filterStatus').val(),
+                        tgl_start: $('#filterTglStart').val(),
+                        tgl_end: $('#filterTglEnd').val()
+                    },
+                    dataType: "JSON",
+                    beforeSend: function() {
+                        $('#load-data-ticket').html('<tr><td colspan="11" class="text-center"><i class="fas fa-spinner fa-spin"></i> Memuat data...</td></tr>');
+                        $('#pagination-list').empty();
+                    },
+                    success: function(response) {
+                        let html = '';
+                        if (response.data && response.data.length > 0) {
+                            let startNumber = (page - 1) * limit;
+
+                            $.each(response.data, function(key, val) {
+                                //Badge Prioritas
+                                let p_class = "badge-secondary";
+                                if (val.prioritas === 'High') p_class = "badge-danger";
+                                else if (val.prioritas === 'Medium') p_class = "badge-warning";
+                                else if (val.prioritas === 'Low') p_class = "badge-info";
+
+                                //Badge Status
+                                let s_class = "badge-secondary";
+                                if (val.status === 'On Progress') s_class = "badge-warning";
+                                else if (val.status === 'Resolved') s_class = "badge-success";
+                                else if (val.status === 'Pending') s_class = "badge-dark";
+                                else if (val.status === 'Rejected') s_class = "badge-danger";
+
+                                html += `<tr>
+                            <td class="text-center">${startNumber + (key + 1)}</td> 
+                            <td>
+                                <a href="user_tracking.php?no_ticket=${val.no_ticket}" target="_blank" rel="noopener noreferrer" class="font-weight-bold text-primary">
+                                    ${val.no_ticket}
+                                </a>
+                            </td>
+                            <td>${val.judul}</td>
+                            <td><div style="max-height:60px; overflow-y:auto; font-size:0.85rem;">${val.deskripsi}</div></td>
+                            <td>${val.kategori}</td>
+                            <td class="text-center"><span class="badge ${p_class}">${val.prioritas}</span></td>
+                            <td>${val.unit}</td>
+                            <td class="text-center">${val.created_at}</td>
+                            <td class="text-center"><span class="badge ${s_class}">${val.status}</span></td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-sm btn-show" data-id="${val.id_ticket}" title="Detail"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-info btn-sm btn-edit" data-id="${val.id_ticket}" title="Edit"><i class="fas fa-pencil-alt"></i></button>
+                                    <button class="btn btn-danger btn-sm btn-delete" data-id="${val.id_ticket}" data-no="${val.no_ticket}" title="DELETE"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>`;
+                            });
+
+                            renderPagination(response.total_pages, page);
+                            let startRecord = startNumber + 1;
+                            let endRecord = Math.min(startNumber + limit, response.total_data);
+                            $('#table-info').html(`Showing ${startRecord} to ${endRecord} of ${response.total_data} entries`);
+                        } else {
+                            html = '<tr><td colspan="11" class="text-center">EMPTY.</td></tr>';
+                            $('#table-info').empty();
+                        }
+                        $('#load-data-ticket').html(html);
+                    },
+                    error: function() {
+                        $('#load-data-ticket').html('<tr><td colspan="11" class="text-center text-danger">Gagal memuat data dari server.</td></tr>');
+                    }
+                });
+            }
+
+            // --- LOAD GAMBAR ATTACHMENT ---
+            function loadGambarTicket(id_ticket) {
+                $.ajax({
+                    url: "act_adm_attachment.php",
+                    type: "GET",
+                    data: {
+                        action: 'get',
+                        id_ticket: id_ticket
+                    },
+                    dataType: "JSON",
+                    success: function(response) {
+                        let html = '';
+                        if (response && response.length > 0) {
+                            $.each(response, function(i, val) {
+                                html += `
+                    <div class="col-md-3 mb-2 text-center">
+                        <div class="border p-1 rounded bg-light">
+                            <div style="height:100px; width:100%; display:flex; align-items:center; justify-content:center; background:#f8f9fa;">
+                                <img src="../itcom/uploads/admin/${val.file_name}" 
+                                     class="img-fluid" 
+                                     style="max-height:100%; max-width:100%; object-fit:contain; cursor:pointer;" 
+                                     onclick="window.open(this.src, '_blank')">
+                            </div>
+                            <button type="button" class="btn btn-danger btn-xs btn-block mt-1 btn-hapus-gambar" data-id="${val.id_attachment}">
+                                <i class="fa fa-trash"></i> DELETE
+                            </button>
+                        </div>
+                    </div>`;
+                            });
+                        } else {
+                            html = '<div class="col-12 text-center text-muted small">EMPTY.</div>';
+                        }
+                        $('#list-gambar-tiket').html(html);
+                    }
+                });
+            }
+
+            // --- FORM UPLOAD GAMBAR ---
+            $('#formUploadGambar').on('submit', async function(e) {
+                e.preventDefault();
+                let fileInput = $('#input_file_gambar')[0];
+                let files = fileInput.files;
+
+                if (files.length === 0) {
+                    alert("Silahkan pilih file gambar terlebih dahulu!");
+                    return false;
+                }
+
+                let btnSubmit = $(this).find('button[type="submit"]');
+                let id_ticket = $('#edit_id_gambar_hidden').val();
+                let formData = new FormData();
+                formData.append('action', 'add');
+                formData.append('id_ticket', id_ticket);
+
+                btnSubmit.prop('disabled', true).text('Compressing & Uploading...');
+
+                let allowedExtensions = /(\.jpg|\.jpeg|\.png)$/i;
+
+                for (let i = 0; i < files.length; i++) {
+                    let file = files[i];
+
+                    // Validasi Ekstensi
+                    if (!allowedExtensions.exec(file.name)) {
+                        alert(`File '${file.name}' tidak diizinkan! Hanya JPG/PNG/JPEG.`);
+                        btnSubmit.prop('disabled', false).html('<i class="fas fa-upload mr-1"></i> UPLOAD');
+                        return false;
+                    }
+
+                    // Auto Compress jika file > 2MB
+                    if (file.size > 2 * 1024 * 1024) {
+                        try {
+                            const compressedFile = await compressImage(file);
+                            formData.append('file_gambar[]', compressedFile, file.name);
+                        } catch (error) {
+                            console.error("Gagal kompres gambar:", error);
+                            formData.append('file_gambar[]', file);
+                        }
+                    } else {
+                        formData.append('file_gambar[]', file);
+                    }
+                }
+
+                // Kirim via AJAX
+                $.ajax({
+                    url: "act_adm_attachment.php",
+                    type: "POST",
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    dataType: "JSON",
+                    success: function(response) {
+                        btnSubmit.prop('disabled', false).html('<i class="fas fa-upload mr-1"></i> UPLOAD');
+                        if (response.status === 'success') {
+                            alert(response.message);
+                            $('#input_file_gambar').val('');
+                            loadGambarTicket(id_ticket);
+                        } else {
+                            alert("Gagal: " + response.message);
+                        }
+                    },
+                    error: function() {
+                        btnSubmit.prop('disabled', false).html('<i class="fas fa-upload mr-1"></i> UPLOAD');
+                        alert("Terjadi kesalahan saat upload.");
+                    }
+                });
+            });
+            // $('#formUploadGambar').on('submit', function(e) {
+            //     e.preventDefault();
+            //     let fileInput = $('#input_file_gambar')[0];
+            //     let files = fileInput.files;
+
+            //     if (files.length === 0) {
+            //         alert("Silahkan pilih file gambar terlebih dahulu!");
+            //         return false;
+            //     }
+
+            //     // Validasi Client Side
+            //     let allowedExtensions = /(\.jpg|\.jpeg|\.png)$/i;
+            //     for (let i = 0; i < files.length; i++) {
+            //         if (files[i].size > 2 * 1024 * 1024) {
+            //             alert(`File '${files[i].name}' terlalu besar! Maksimal 2MB.`);
+            //             return false;
+            //         }
+            //         if (!allowedExtensions.exec(files[i].name)) {
+            //             alert(`File '${files[i].name}' tidak diizinkan! Hanya JPG/PNG/JPEG.`);
+            //             return false;
+            //         }
+            //     }
+
+            //     let formData = new FormData(this);
+            //     formData.append('action', 'add');
+            //     let btnSubmit = $(this).find('button[type="submit"]');
+            //     let id_ticket = $('#edit_id_gambar_hidden').val();
+
+            //     btnSubmit.prop('disabled', true).text('Uploading...');
+
+            //     $.ajax({
+            //         url: "act_adm_attachment.php",
+            //         type: "POST",
+            //         data: formData,
+            //         contentType: false,
+            //         processData: false,
+            //         dataType: "JSON",
+            //         success: function(response) {
+            //             btnSubmit.prop('disabled', false).html('<i class="fas fa-upload mr-1"></i> UPLOAD');
+            //             if (response.status === 'success') {
+            //                 alert(response.message);
+            //                 $('#input_file_gambar').val('');
+            //                 loadGambarTicket(id_ticket);
+            //             } else {
+            //                 alert("Gagal: " + response.message);
+            //             }
+            //         },
+            //         error: function() {
+            //             btnSubmit.prop('disabled', false).html('<i class="fas fa-upload mr-1"></i> UPLOAD');
+            //             alert("Terjadi kesalahan saat upload.");
+            //         }
+            //     });
+            // });
+
+            function compressImage(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.src = event.target.result;
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            let width = img.width;
+                            let height = img.height;
+
+                            const max_size = 1280;
+                            if (width > height) {
+                                if (width > max_size) {
+                                    height *= max_size / width;
+                                    width = max_size;
+                                }
+                            } else {
+                                if (height > max_size) {
+                                    width *= max_size / height;
+                                    height = max_size;
+                                }
+                            }
+
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+
+                            // (70%)
+                            canvas.toBlob((blob) => {
+                                resolve(blob);
+                            }, 'image/jpeg', 0.7);
+                        };
+                        img.onerror = (err) => reject(err);
+                    };
+                    reader.onerror = (err) => reject(err);
+                });
+            }
+
+            // --- ACTION HAPUS GAMBAR ---
+            $(document).on('click', '.btn-hapus-gambar', function() {
+                if (confirm('Hapus foto ini?')) {
+                    let id_gambar = $(this).data('id');
+                    let id_ticket = $('#edit_id_gambar_hidden').val();
+                    $.post("act_adm_attachment.php", {
+                        action: 'delete',
+                        id: id_gambar
+                    }, function(res) {
+                        loadGambarTicket(id_ticket);
+                    }, "JSON");
+                }
+            });
+
+            // --- MODAL EDIT & SHOW ---
+            $(document).on('click', '.btn-edit', function() {
+                let id = $(this).data('id');
+                $('#formEditTicket')[0].reset();
+                $('#formUploadGambar')[0].reset();
+
+                $.ajax({
+                    url: "get_ticket_byId.php",
+                    type: "GET",
+                    data: {
+                        id: id
+                    },
+                    dataType: "JSON",
+                    success: function(data) {
+                        $('#edit_id, #edit_id_gambar_hidden').val(data.id_ticket);
+                        $('#edit_no_ticket').val(data.no_ticket);
+                        $('#edit_judul').val(data.judul);
+                        $('#edit_deskripsi').val(data.deskripsi);
+                        $('#edit_kategori').val(data.kategori);
+                        $('#edit_prioritas').val(data.prioritas);
+                        $('#edit_status').val(data.status);
+                        $('#edit_unit').val(data.unit);
+                        $('#edit_created_by_name').val(data.nama_pegawai);
+                        $('#edit_created_at').val(data.created_at);
+                        $('#edit_verifikator').val(data.verifikator);
+                        $('#edit_pic').val(data.pic);
+                        $('#edit_solusi').val(data.solusi);
+                        $('#edit_finish').val(data.finish);
+                        $('#edit_aktif').val(data.aktif);
+
+                        loadGambarTicket(data.id_ticket);
+                        $('#modalEdit').modal('show');
+                    }
+                });
+            });
+
+            $('#formEditTicket').on('submit', function(e) {
+                e.preventDefault();
+                let formData = $(this).serialize() + "&action=update";
+
+                $.ajax({
+                    url: "act_adm_ticket.php",
+                    type: "POST",
+                    data: formData,
+                    dataType: "JSON",
+                    success: function(response) {
+                        if (response.status === 'success') {
+                            $('#modalEdit').modal('hide');
+                            loadTicketData(currentPage);
+                            alert("Data berhasil diupdate");
+                        } else {
+                            alert("Gagal: " + response.message);
+                        }
+                    }
+                });
+            });
+            //show
+            $(document).on('click', '.btn-show', function() {
+                let id = $(this).data('id');
+                $.ajax({
+                    url: "get_ticket_byId.php",
+                    type: "GET",
+                    data: {
+                        id: id
+                    },
+                    dataType: "JSON",
+                    success: function(data) {
+                        $('#show_no_ticket').text(data.no_ticket);
+                        $('#show_unit').text(data.unit);
+                        $('#show_created_by').text(data.nama_pegawai || '-');
+                        $('#show_created_at').text(data.created_at);
+                        $('#show_judul').text(data.judul);
+                        $('#show_kategori').text(data.kategori);
+                        $('#show_deskripsi').text(data.deskripsi);
+                        $('#show_verifikator').text(data.nama_verifikator || '-');
+                        $('#show_pic').text(data.nama_pic || '-');
+                        $('#show_solusi').text(data.solusi || '-');
+                        $('#show_finish').text(data.finish || '-');
+
+                        let sClass = data.status == 'Selesai' || data.status == 'Resolved' ? 'badge-success' : (data.status == 'On Progress' ? 'badge-warning' : 'badge-secondary');
+                        $('#show_status').text(data.status).attr('class', 'badge ' + sClass);
+
+                        let pClass = data.prioritas == 'High' ? 'badge-danger' : 'badge-info';
+                        $('#show_prioritas').text(data.prioritas).attr('class', 'badge ' + pClass);
+
+                        $('#show_aktif').html(data.aktif == '1' ? '<span class="text-success">Aktif</span>' : '<span class="text-danger">Non-Aktif</span>');
+
+                        // if (data.lampiran) {
+                        //     let pathFile = "../itcom/uploads/ticket/" + data.lampiran;
+                        //     let ext = data.lampiran.split('.').pop().toLowerCase();
+                        //     if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) {
+                        //         $('#show_lampiran').html(`
+                        //         <div class="img-thumbnail-wrapper shadow-sm">
+                        //             <a href="${pathFile}" target="_blank">
+                        //                 <img src="${pathFile}" class="img-custom-full">
+                        //             </a>
+                        //         </div>`);
+                        //     } else {
+                        //         $('#show_lampiran').html(`<a href="${pathFile}" class="btn btn-primary" target="_blank"><i class="fas fa-file-download"></i> Lihat Dokumen</a>`);
+                        //     }
+                        // }
+                        if (data.lampiran) {
+                            let files = data.lampiran.split(',');
+                            let htmlContent = '<div class="row">';
+
+                            files.forEach(f => {
+                                let file = f.trim();
+                                if (file === "") return;
+
+                                let pathFile = "../itcom/uploads/ticket/" + file;
+                                let ext = file.split('.').pop().toLowerCase();
+                                let isImage = ['jpg', 'jpeg', 'png', 'gif'].includes(ext);
+
+                                let icon = 'fa-file-alt text-secondary';
+                                if (ext === 'pdf') icon = 'fa-file-pdf text-danger';
+                                else if (['doc', 'docx'].includes(ext)) icon = 'fa-file-word text-primary';
+                                else if (['xls', 'xlsx'].includes(ext)) icon = 'fa-file-excel text-success';
+
+                                htmlContent += `
+                                <div class="col-md-3 col-6 mb-3 text-center">
+                                    <div class="img-thumbnail-wrapper shadow-sm border mb-1" style="height: 150px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #f8f9fc; border-radius: 8px;">
+                                        <a href="${pathFile}" target="_blank" class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                            ${isImage ? 
+                                                `<img src="${pathFile}" class="img-custom-full" style="width:100%; height:100%; object-fit:cover;">` : 
+                                                `<div class="text-center">
+                                                    <i class="fas ${icon} fa-3x"></i>
+                                                    <div class="small font-weight-bold text-dark mt-2 text-uppercase">${ext}</div>
+                                                </div>`
+                                            }
+                                        </a>
+                                    </div>
+                                    <div class="small text-muted text-truncate px-1" title="${file}" style="font-size: 11px; max-width: 100%;">
+                                        ${file}
+                                    </div>
+                                </div>`;
+                            });
+
+                            htmlContent += '</div>';
+                            $('#show_lampiran').html(htmlContent);
+                        } else {
+                            $('#show_lampiran').html('<div class="col-12 text-muted small">EMPTY.</div>');
+                        }
+
+                        loadGambarShow(id);
+                        $('#modalShow').modal('show');
+                    }
+                });
+            });
+
+            function loadGambarShow(id_ticket) {
+                $.ajax({
+                    url: "act_adm_attachment.php",
+                    type: "GET",
+                    data: {
+                        action: 'get',
+                        id_ticket: id_ticket
+                    },
+                    dataType: "JSON",
+                    success: function(response) {
+                        let html = '';
+                        if (response && response.length > 0) {
+                            $.each(response, function(i, val) {
+                                html += `
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="img-thumbnail-wrapper shadow-sm border">
+                                        <a href="../itcom/uploads/admin/${val.file_name}" target="_blank">
+                                            <img src="../itcom/uploads/admin/${val.file_name}" class="img-custom-full">
+                                        </a>
+                                    </div>
+                                </div>`;
+                            });
+                        } else {
+                            html = '<div class="col-12 text-center text-muted small">EMPTY.</div>';
+                        }
+                        $('#show_multi_attachment').html(html);
+                    }
+                });
+            }
+
+            $(document).on('click', '.btn-delete', function() {
+                let id = $(this).data('id');
+                if (confirm("Apakah Anda yakin ingin menghapus data ini?")) {
+                    $.ajax({
+                        url: "act_adm_ticket.php?id_ticket=" + id,
+                        type: "DELETE",
+                        dataType: "JSON",
+                        success: function(response) {
+                            if (response.status === 'success') {
+                                loadTicketData(currentPage);
+                                alert("Data berhasil dihapus");
+                            } else {
+                                alert("Gagal: " + response.message);
+                            }
+                        }
+                    });
+                }
+            });
+
+            // --- PAGINATION ---
+            function renderPagination(totalPages, currentPage) {
+                if (totalPages <= 1) {
+                    $('#pagination-list').empty();
+                    return;
+                }
+
+                let html = `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link page-link-nav" href="#" data-page="${currentPage - 1}">Previous</a>
+        </li>`;
+
+                let adjacents = 2;
+                if (totalPages < 7 + (adjacents * 2)) {
+                    for (let i = 1; i <= totalPages; i++) {
+                        html += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link page-link-nav" href="#" data-page="${i}">${i}</a></li>`;
+                    }
+                } else {
+                    if (currentPage < 1 + (adjacents * 2)) {
+                        for (let i = 1; i < 4 + (adjacents * 2); i++) {
+                            html += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link page-link-nav" href="#" data-page="${i}">${i}</a></li>`;
+                        }
+                        html += `<li class="page-item disabled"><span class="page-link">...</span></li>
+                         <li class="page-item"><a class="page-link page-link-nav" href="#" data-page="${totalPages}">${totalPages}</a></li>`;
+                    } else if (totalPages - (adjacents * 2) > currentPage && currentPage > (adjacents * 2)) {
+                        html += `<li class="page-item"><a class="page-link page-link-nav" href="#" data-page="1">1</a></li>
+                         <li class="page-item disabled"><span class="page-link">...</span></li>`;
+                        for (let i = currentPage - adjacents; i <= currentPage + adjacents; i++) {
+                            html += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link page-link-nav" href="#" data-page="${i}">${i}</a></li>`;
+                        }
+                        html += `<li class="page-item disabled"><span class="page-link">...</span></li>
+                         <li class="page-item"><a class="page-link page-link-nav" href="#" data-page="${totalPages}">${totalPages}</a></li>`;
+                    } else {
+                        html += `<li class="page-item"><a class="page-link page-link-nav" href="#" data-page="1">1</a></li>
+                         <li class="page-item disabled"><span class="page-link">...</span></li>`;
+                        for (let i = totalPages - (2 + (adjacents * 2)); i <= totalPages; i++) {
+                            html += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link page-link-nav" href="#" data-page="${i}">${i}</a></li>`;
+                        }
+                    }
+                }
+
+                html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link page-link-nav" href="#" data-page="${currentPage + 1}">Next</a>
+        </li>`;
+
+                $('#pagination-list').html(html);
+            }
+        });
+    </script>
+</body>
+
+</html>
